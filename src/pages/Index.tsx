@@ -199,7 +199,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Why Idea2Video AI? (Features Grid) Section */}
+      {/* Why Video AI? (Features Grid) Section */}
       <section className="py-16 bg-secondary/20">
         <div className="container px-4">
           <motion.h2
@@ -208,7 +208,7 @@ const Index = () => {
             transition={{ duration: 0.5 }}
             className="text-4xl font-bold text-center mb-12 text-primary font-heading"
           >
-            Pourquoi Idea2Video AI ?
+            Pourquoi Video AI ?
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {features.map((feature, index) => (
@@ -306,7 +306,7 @@ const Index = () => {
                   </div>
                 </div>
                 <p className="text-muted-foreground italic mb-4">
-                  "Idea2Video AI a révolutionné ma façon de créer du contenu. C'est rapide, intuitif et les résultats sont époustouflants !"
+                  "Video AI a révolutionné ma façon de créer du contenu. C'est rapide, intuitif et les résultats sont époustouflants !"
                 </p>
                 <div className="flex items-center text-yellow-500 text-sm">
                   {[...Array(5)].map((_, starIndex) => (
@@ -416,7 +416,7 @@ const Index = () => {
             transition={{ duration: 0.5 }}
             className="text-4xl font-bold text-center mb-8 text-primary font-heading"
           >
-            La Magie Derrière Idea2Video AI
+            La Magie Derrière Video AI
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -424,7 +424,7 @@ const Index = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg text-muted-foreground max-w-3xl mx-auto mb-12"
           >
-            Idea2Video AI combine la puissance de l'intelligence artificielle pour transformer vos idées écrites en vidéos captivantes. Notre plateforme gère la génération de script, la voix off et la création visuelle automatisée, le tout orchestré via un workflow n8n pour une intégration fluide et efficace.
+            Video AI combine la puissance de l'intelligence artificielle pour transformer vos idées écrites en vidéos captivantes. Notre plateforme gère la génération de script, la voix off et la création visuelle automatisée, le tout orchestré via un workflow n8n pour une intégration fluide et efficace.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

@@ -49,7 +49,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               transition={{ delay: 0.2 }}
               className="font-bold text-xl text-primary font-heading"
             >
-              Idea2Video AI
+              Video AI
             </motion.span>
             <motion.span
               initial={{ opacity: 0, x: -10 }}
@@ -127,7 +127,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         className="border-t border-border/40 bg-background/80 backdrop-blur-sm py-6 text-center text-sm text-muted-foreground"
       >
         <div className="container">
-          <p>&copy; {new Date().getFullYear()} Idea2Video AI. Tous droits réservés.</p>
+          <p>&copy; {new Date().getFullYear()} Video AI. Tous droits réservés.</p>
           <p className="mt-2">
             <a
               href="https://www.dyad.sh/"
