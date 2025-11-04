@@ -228,7 +228,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Video Examples Section */}
+      {/* Video Examples Section - Renamed to "Vidéos Créées Par La Communauté" */}
       <section className="py-16 bg-background">
         <div className="container px-4">
           <motion.h2
@@ -237,7 +237,7 @@ const Index = () => {
             transition={{ duration: 0.5 }}
             className="text-4xl font-bold text-center mb-12 text-primary font-heading"
           >
-            Des exemples qui inspirent
+            Vidéos Créées Par La Communauté
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {videoExamples.map((video, index) => (

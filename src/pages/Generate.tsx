@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { Download, RefreshCcw, Lightbulb, Video as VideoIcon, Loader2, CheckCircle2 } from "lucide-react";
+import { Download, RefreshCcw, Lightbulb, Video as VideoIcon, Loader2, CheckCircle2, XCircle } from "lucide-react";
 import FuturisticLoader from "@/components/FuturisticLoader";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
+import AdvancedOptions from "@/components/AdvancedOptions"; // Import the new component
 
 interface VideoHistoryItem {
   id: string;
@@ -18,9 +19,20 @@ interface VideoHistoryItem {
   title: string;
   videoUrl: string;
   timestamp: number;
+  options: { // Include options in history
+    duration: number;
+    style: string;
+    voiceover: boolean;
+    voice_type: string;
+    music: boolean;
+    music_mood: string;
+    format: string;
+    language: string;
+  };
 }
 
 const WEBHOOK_URL = "https://n8n-project-ivc9.onrender.com/webhook-test/video_ai";
+const MAX_IDEA_LENGTH = 2000;
 
 const exampleIdeas = [
   "Une vidéo motivante sur la persévérance avec un ton futuriste et des visuels de cyborgs.",
@@ -39,13 +51,23 @@ const loadingMessages = [
 ];
 
 const Generate = () => {
-  const { isAuthenticated, credits, decrementCredits, login } = useAuth();
+  const { isAuthenticated, credits, decrementCredits, login, user } = useAuth(); // Destructure 'user' here
   const [idea, setIdea] = useState<string>("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoTitle, setVideoTitle] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [videoHistory, setVideoHistory] = useState<VideoHistoryItem[]>([]);
+  const [options, setOptions] = useState({
+    duration: 60,
+    style: "cinematic",
+    voiceover: true,
+    voice_type: "female",
+    music: true,
+    music_mood: "epic",
+    format: "16:9",
+    language: "fr",
+  });
 
   useEffect(() => {
     const storedHistory = localStorage.getItem("videoHistory");
@@ -61,8 +83,7 @@ const Generate = () => {
   const handleGenerateVideo = useCallback(async () => {
     if (!isAuthenticated) {
       toast.error("Veuillez vous connecter pour générer une vidéo.");
-      // Simulate login for demo purposes if not authenticated
-      login("DemoUser");
+      login("DemoUser"); // Simulate login for demo purposes if not authenticated
       return;
     }
 
@@ -72,7 +93,6 @@ const Generate = () => {
     }
 
     if (!decrementCredits()) {
-      // decrementCredits already shows a toast error
       return;
     }
 
@@ -81,25 +101,13 @@ const Generate = () => {
     setVideoUrl(null);
     setVideoTitle(null);
 
-    // In a future iteration, advanced options would be collected here
-    const options = {
-      duration: 60, // Default duration
-      style: "cinematic", // Default style
-      voiceover: true,
-      voice_type: "female",
-      music: true,
-      music_mood: "epic",
-      format: "16:9",
-      language: "fr",
-    };
-
     try {
       const response = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ idea, options, user_id: "demo_user", timestamp: new Date().toISOString() }),
+        body: JSON.stringify({ idea, options, user_id: user?.username || "demo_user", timestamp: new Date().toISOString() }),
       });
 
       if (!response.ok) {
@@ -109,7 +117,7 @@ const Generate = () => {
       const data = await response.json();
       console.log("Webhook response:", data);
 
-      if (data.video_url) { // Changed from videoUrl to video_url based on API spec
+      if (data.video_url) {
         setVideoUrl(data.video_url);
         setVideoTitle(data.title || "Vidéo Générée par IA");
         const newVideo: VideoHistoryItem = {
@@ -118,6 +126,7 @@ const Generate = () => {
           title: data.title || "Vidéo Générée par IA",
           videoUrl: data.video_url,
           timestamp: Date.now(),
+          options, // Save options with the video
         };
         setVideoHistory((prev) => [newVideo, ...prev]);
         toast.success("Votre vidéo a été générée avec succès !");
@@ -131,7 +140,7 @@ const Generate = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [idea, isAuthenticated, decrementCredits, login]);
+  }, [idea, options, isAuthenticated, decrementCredits, login, user?.username]);
 
   const handleDownloadVideo = useCallback(() => {
     if (videoUrl) {
@@ -151,11 +160,22 @@ const Generate = () => {
     setVideoTitle(null);
     setError(null);
     setIsLoading(false);
+    // Reset options to default or keep last used? For now, keep last used.
   }, []);
 
   const handleExampleClick = useCallback((example: string) => {
     setIdea(example);
     toast.info("Idée d'exemple chargée !");
+  }, []);
+
+  const handleLoadFromHistory = useCallback((item: VideoHistoryItem) => {
+    setIdea(item.idea);
+    setVideoUrl(item.videoUrl);
+    setVideoTitle(item.title);
+    setOptions(item.options); // Load options from history
+    setError(null);
+    setIsLoading(false);
+    toast.info("Vidéo chargée depuis l'historique.");
   }, []);
 
   return (
@@ -175,14 +195,19 @@ const Generate = () => {
           <CardTitle className="text-2xl font-semibold text-foreground">✨ Décris Ton Idée de Vidéo</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Textarea
-            placeholder={`Décris ton idée en détail...\n\nExemples :\n- Quel est le sujet principal ?\n- Quel ton/ambiance ? (motivant, éducatif, publicitaire...)\n- Quel style visuel ? (futuriste, minimaliste, coloré...)\n- Durée souhaitée ? (30s, 1min, 2min...)`}
-            value={idea}
-            onChange={(e) => setIdea(e.target.value)}
-            rows={6}
-            className="w-full bg-input/50 border-border/50 focus:border-primary focus:ring-primary text-foreground placeholder:text-muted-foreground resize-y min-h-[200px] transition-all duration-300 glow-effect"
-            disabled={isLoading}
-          />
+          <div className="relative">
+            <Textarea
+              placeholder={`Décris ton idée en détail...\n\nExemples :\n- Quel est le sujet principal ?\n- Quel ton/ambiance ? (motivant, éducatif, publicitaire...)\n- Quel style visuel ? (futuriste, minimaliste, coloré...)\n- Durée souhaitée ? (30s, 1min, 2min...)`}
+              value={idea}
+              onChange={(e) => setIdea(e.target.value.slice(0, MAX_IDEA_LENGTH))}
+              rows={6}
+              className="w-full bg-input/50 border-border/50 focus:border-primary focus:ring-primary text-foreground placeholder:text-muted-foreground resize-y min-h-[200px] transition-all duration-300 glow-effect pr-10"
+              disabled={isLoading}
+            />
+            <div className="absolute bottom-2 right-2 text-xs text-muted-foreground">
+              {idea.length} / {MAX_IDEA_LENGTH} caractères
+            </div>
+          </div>
           <div className="flex flex-wrap gap-2 justify-center">
             {exampleIdeas.map((example, index) => (
               <Button
@@ -198,11 +223,10 @@ const Generate = () => {
               </Button>
             ))}
           </div>
-          {/* Advanced Options Placeholder */}
-          <div className="text-center text-sm text-muted-foreground mt-4">
-            {/* Future: Accordion for advanced options like style, duration, voice-over, music, format, language */}
-            <p>Options avancées (style, durée, voix-off, musique, etc.) à venir !</p>
-          </div>
+          
+          {/* Advanced Options Component */}
+          <AdvancedOptions options={options} setOptions={setOptions} isLoading={isLoading} />
+
           <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Button
               onClick={handleGenerateVideo}
@@ -343,14 +367,7 @@ const Generate = () => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        setVideoUrl(item.videoUrl);
-                        setVideoTitle(item.title);
-                        setIdea(item.idea);
-                        setError(null);
-                        setIsLoading(false);
-                        toast.info("Vidéo chargée depuis l'historique.");
-                      }}
+                      onClick={() => handleLoadFromHistory(item)}
                       className="w-full text-primary hover:bg-primary/10 glow-button"
                     >
                       <VideoIcon className="mr-2 h-4 w-4" />
