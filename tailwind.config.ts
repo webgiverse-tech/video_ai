@@ -18,6 +18,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Inter", "sans-serif"], // Default body font
+        heading: ["Orbitron", "sans-serif"], // Futuristic heading font
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

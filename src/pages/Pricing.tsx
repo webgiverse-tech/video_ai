@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const pricingPlans = [
   {
@@ -13,6 +14,7 @@ const pricingPlans = [
     features: [
       "5 vidéos par mois",
       "Qualité standard",
+      "Watermark",
       "Support communautaire",
     ],
     buttonText: "Commencer Gratuitement",
@@ -24,7 +26,8 @@ const pricingPlans = [
     period: "/mois",
     features: [
       "Vidéos illimitées",
-      "Qualité HD",
+      "Qualité HD 1080p",
+      "Sans watermark",
       "Support prioritaire",
       "Accès aux fonctionnalités avancées",
     ],
@@ -41,7 +44,7 @@ const Pricing = () => {
       transition={{ duration: 0.5 }}
       className="container mx-auto py-12 px-4"
     >
-      <h1 className="text-4xl font-bold text-center mb-4 text-primary">Nos Tarifs</h1>
+      <h1 className="text-4xl font-bold text-center mb-4 text-primary font-heading">Nos Tarifs</h1>
       <p className="text-center text-lg text-muted-foreground mb-12">
         Choisissez le plan qui correspond le mieux à vos besoins.
       </p>
@@ -56,9 +59,9 @@ const Pricing = () => {
             className="h-full"
           >
             <Card
-              className={`flex flex-col h-full bg-card/60 backdrop-blur-md border-border/30 ${
+              className={`flex flex-col h-full glassmorphism ${
                 plan.highlight ? "border-primary shadow-lg shadow-primary/20" : ""
-              }`}
+              } glow-effect`}
             >
               <CardHeader className="text-center pb-6">
                 <CardTitle className="text-3xl font-bold text-primary mb-2">{plan.name}</CardTitle>
@@ -78,8 +81,8 @@ const Pricing = () => {
                 </ul>
               </CardContent>
               <CardFooter className="pt-6">
-                <Button className="w-full text-lg py-6" variant={plan.highlight ? "default" : "secondary"}>
-                  {plan.buttonText}
+                <Button asChild className="w-full text-lg py-6 glow-button" variant={plan.highlight ? "default" : "secondary"}>
+                  <Link to="/pricing">{plan.buttonText}</Link>
                 </Button>
               </CardFooter>
             </Card>

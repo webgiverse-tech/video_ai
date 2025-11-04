@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { Download, RefreshCcw, Lightbulb, Video as VideoIcon, Loader2, Share2 } from "lucide-react";
+import { Download, RefreshCcw, Lightbulb, Video as VideoIcon, Loader2, CheckCircle2 } from "lucide-react";
 import FuturisticLoader from "@/components/FuturisticLoader";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -27,6 +27,15 @@ const exampleIdeas = [
   "Un court métrage sur l'exploration spatiale, avec une musique épique et des paysages extraterrestres.",
   "Une publicité pour une boisson énergisante, montrant des athlètes réalisant des exploits impossibles.",
   "Une vidéo éducative expliquant le concept de la relativité, avec des animations claires et concises.",
+];
+
+const loadingMessages = [
+  "🧠 Analyse de ton idée...",
+  "✍️ Génération du script vidéo...",
+  "🎨 Création des visuels...",
+  "🎵 Ajout de la musique...",
+  "🎬 Montage final en cours...",
+  "✨ Dernières touches magiques...",
 ];
 
 const Generate = () => {
@@ -72,13 +81,25 @@ const Generate = () => {
     setVideoUrl(null);
     setVideoTitle(null);
 
+    // In a future iteration, advanced options would be collected here
+    const options = {
+      duration: 60, // Default duration
+      style: "cinematic", // Default style
+      voiceover: true,
+      voice_type: "female",
+      music: true,
+      music_mood: "epic",
+      format: "16:9",
+      language: "fr",
+    };
+
     try {
       const response = await fetch(WEBHOOK_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ idea }),
+        body: JSON.stringify({ idea, options, user_id: "demo_user", timestamp: new Date().toISOString() }),
       });
 
       if (!response.ok) {
@@ -88,14 +109,14 @@ const Generate = () => {
       const data = await response.json();
       console.log("Webhook response:", data);
 
-      if (data.videoUrl) {
-        setVideoUrl(data.videoUrl);
+      if (data.video_url) { // Changed from videoUrl to video_url based on API spec
+        setVideoUrl(data.video_url);
         setVideoTitle(data.title || "Vidéo Générée par IA");
         const newVideo: VideoHistoryItem = {
           id: Date.now().toString(),
           idea,
           title: data.title || "Vidéo Générée par IA",
-          videoUrl: data.videoUrl,
+          videoUrl: data.video_url,
           timestamp: Date.now(),
         };
         setVideoHistory((prev) => [newVideo, ...prev]);
@@ -144,22 +165,22 @@ const Generate = () => {
       transition={{ duration: 0.5 }}
       className="container mx-auto py-12 px-4 min-h-[calc(100vh-160px)] flex flex-col items-center font-sans"
     >
-      <h1 className="text-4xl font-bold text-center mb-4 text-primary">Générateur de Vidéo IA</h1>
+      <h1 className="text-4xl font-bold text-center mb-4 text-primary font-heading">Générateur de Vidéo IA</h1>
       <p className="text-center text-lg text-muted-foreground mb-8 max-w-2xl">
         Saisissez votre idée et laissez notre IA la transformer en une vidéo unique.
       </p>
 
-      <Card className="w-full max-w-3xl bg-card/60 backdrop-blur-lg border border-primary/30 shadow-lg shadow-primary/20 p-6 mb-8 glow-effect">
+      <Card className="w-full max-w-3xl glassmorphism p-6 mb-8 glow-effect">
         <CardHeader className="pb-4">
-          <CardTitle className="text-2xl font-semibold text-foreground">Votre Idée de Vidéo</CardTitle>
+          <CardTitle className="text-2xl font-semibold text-foreground">✨ Décris Ton Idée de Vidéo</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Textarea
-            placeholder="Décris ton idée de vidéo (ex: une bande-annonce inspirante sur le futur de l’humanité, ton dramatique, style Blade Runner...)"
+            placeholder={`Décris ton idée en détail...\n\nExemples :\n- Quel est le sujet principal ?\n- Quel ton/ambiance ? (motivant, éducatif, publicitaire...)\n- Quel style visuel ? (futuriste, minimaliste, coloré...)\n- Durée souhaitée ? (30s, 1min, 2min...)`}
             value={idea}
             onChange={(e) => setIdea(e.target.value)}
             rows={6}
-            className="w-full bg-input/50 border-border/50 focus:border-primary focus:ring-primary text-foreground placeholder:text-muted-foreground resize-y min-h-[120px] transition-all duration-300 glow-effect"
+            className="w-full bg-input/50 border-border/50 focus:border-primary focus:ring-primary text-foreground placeholder:text-muted-foreground resize-y min-h-[200px] transition-all duration-300 glow-effect"
             disabled={isLoading}
           />
           <div className="flex flex-wrap gap-2 justify-center">
@@ -177,6 +198,11 @@ const Generate = () => {
               </Button>
             ))}
           </div>
+          {/* Advanced Options Placeholder */}
+          <div className="text-center text-sm text-muted-foreground mt-4">
+            {/* Future: Accordion for advanced options like style, duration, voice-over, music, format, language */}
+            <p>Options avancées (style, durée, voix-off, musique, etc.) à venir !</p>
+          </div>
           <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
             <Button
               onClick={handleGenerateVideo}
@@ -191,11 +217,22 @@ const Generate = () => {
               ) : (
                 <>
                   <VideoIcon className="mr-2 h-5 w-5" />
-                  Générer ma vidéo
+                  🎬 Générer Ma Vidéo Maintenant
                 </>
               )}
             </Button>
           </motion.div>
+          <p className="text-center text-sm text-muted-foreground mt-2">
+            {isAuthenticated ? (
+              credits > 0 ? (
+                `1 crédit sera utilisé. Il vous reste ${credits} crédits.`
+              ) : (
+                "Vous n'avez plus de crédits. Veuillez passer à la version Premium."
+              )
+            ) : (
+              "Connectez-vous pour voir vos crédits."
+            )}
+          </p>
         </CardContent>
       </Card>
 
@@ -209,7 +246,7 @@ const Generate = () => {
             transition={{ duration: 0.3 }}
             className="mt-8"
           >
-            <FuturisticLoader message="Génération de ta vidéo IA en cours..." />
+            <FuturisticLoader messages={loadingMessages} />
           </motion.div>
         )}
 
@@ -223,7 +260,7 @@ const Generate = () => {
             className="mt-8 w-full max-w-3xl"
           >
             <Alert variant="destructive" className="bg-destructive/20 border-destructive/50 text-destructive-foreground glow-effect">
-              <AlertTitle>Erreur de Génération</AlertTitle>
+              <AlertTitle className="flex items-center"><XCircle className="mr-2 h-5 w-5" /> Erreur de Génération</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           </motion.div>
@@ -238,11 +275,13 @@ const Generate = () => {
             transition={{ duration: 0.5 }}
             className="mt-8 w-full max-w-3xl"
           >
-            <Card className="bg-card/60 backdrop-blur-lg border border-primary/30 shadow-lg shadow-primary/20 p-6 glow-effect">
+            <Card className="glassmorphism p-6 glow-effect">
               <CardHeader className="pb-4">
-                <CardTitle className="text-2xl font-semibold text-foreground text-center">
-                  {videoTitle || "Votre Vidéo Générée"}
+                <CardTitle className="text-2xl font-semibold text-foreground text-center flex items-center justify-center">
+                  <CheckCircle2 className="h-6 w-6 text-green-500 mr-2" />
+                  ✅ Vidéo Générée avec Succès !
                 </CardTitle>
+                <p className="text-center text-muted-foreground text-sm mt-2">{videoTitle || "Votre Vidéo Générée"}</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <AspectRatio ratio={16 / 9} className="bg-black rounded-lg overflow-hidden border border-border/50">
@@ -256,14 +295,6 @@ const Generate = () => {
                     <Download className="mr-2 h-5 w-5" />
                     Télécharger la vidéo
                   </Button>
-                  {/* Share button simplified for now */}
-                  {/* <Button
-                    variant="outline"
-                    className="flex-1 text-lg py-6 border-primary text-primary hover:bg-primary/10 shadow-md shadow-primary/10 transition-all duration-300 glow-button"
-                  >
-                    <Share2 className="mr-2 h-5 w-5" />
-                    Partager
-                  </Button> */}
                   <Button
                     onClick={handleNewIdea}
                     variant="outline"
@@ -286,7 +317,7 @@ const Generate = () => {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="mt-12 w-full max-w-5xl"
         >
-          <h2 className="text-3xl font-bold text-center mb-8 text-primary">Historique des Vidéos</h2>
+          <h2 className="text-3xl font-bold text-center mb-8 text-primary font-heading">Historique des Vidéos</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {videoHistory.map((item) => (
               <motion.div
@@ -295,7 +326,7 @@ const Generate = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3 }}
               >
-                <Card className="bg-card/60 backdrop-blur-md border-border/30 overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 h-full flex flex-col glow-effect">
+                <Card className="glassmorphism overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 h-full flex flex-col glow-effect">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-lg font-semibold text-foreground">{item.title}</CardTitle>
                     <p className="text-xs text-muted-foreground">

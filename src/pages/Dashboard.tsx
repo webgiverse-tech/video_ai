@@ -46,11 +46,11 @@ const Dashboard = () => {
       transition={{ duration: 0.5 }}
       className="container mx-auto py-12 px-4 font-sans"
     >
-      <h1 className="text-4xl font-bold text-center mb-8 text-primary">
+      <h1 className="text-4xl font-bold text-center mb-8 text-primary font-heading">
         Bienvenue sur votre Dashboard, {user?.username || "Utilisateur"}!
       </h1>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-        <Card className="bg-card/60 backdrop-blur-md border-border/30 glow-effect">
+        <Card className="glassmorphism glow-effect">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Crédits Restants</CardTitle>
             <Video className="h-4 w-4 text-muted-foreground" />
@@ -62,7 +62,7 @@ const Dashboard = () => {
             </p>
           </CardContent>
         </Card>
-        <Card className="bg-card/60 backdrop-blur-md border-border/30 glow-effect">
+        <Card className="glassmorphism glow-effect">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Vidéos Générées</CardTitle>
             <History className="h-4 w-4 text-muted-foreground" />
@@ -75,7 +75,7 @@ const Dashboard = () => {
           </CardContent>
         </Card>
         {/* Placeholder for other stats */}
-        <Card className="bg-card/60 backdrop-blur-md border-border/30 glow-effect">
+        <Card className="glassmorphism glow-effect">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Prochainement</CardTitle>
             <Video className="h-4 w-4 text-muted-foreground" />
@@ -89,7 +89,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      <h2 className="text-3xl font-bold text-center mt-12 mb-6 text-primary">Historique des Vidéos</h2>
+      <h2 className="text-3xl font-bold text-center mt-12 mb-6 text-primary font-heading">Historique des Vidéos</h2>
       {videoHistory.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {videoHistory.map((item) => (
@@ -99,7 +99,7 @@ const Dashboard = () => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="bg-card/60 backdrop-blur-md border-border/30 overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 h-full flex flex-col glow-effect">
+              <Card className="glassmorphism overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 h-full flex flex-col glow-effect">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-lg font-semibold text-foreground">{item.title}</CardTitle>
                   <p className="text-xs text-muted-foreground">

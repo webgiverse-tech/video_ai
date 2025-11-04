@@ -13,7 +13,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 240 5.9% 10%; /* Darker primary for light mode */
+    --primary: 200 90% 30%; /* Darker Electric Blue for light mode */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 210 40% 96.1%;
@@ -22,7 +22,7 @@
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 210 40% 96.1%;
+    --accent: 265 92% 80%; /* Lighter Neon Purple for light mode */
     --accent-foreground: 222.2 47.4% 11.2%;
 
     --destructive: 0 84.2% 60.2%;
@@ -30,7 +30,7 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --ring: 200 90% 30%; /* Darker Electric Blue ring */
 
     --radius: 0.5rem;
 
@@ -45,7 +45,7 @@
   }
 
   .dark {
-    --background: 222 47% 11%; /* Dark mode background (deep blue/violet) */
+    --background: 222 47% 11%; /* Dark slate */
     --foreground: 210 40% 98%; /* Light text on dark background */
 
     --card: 222 47% 11%; /* Dark card background */
@@ -54,7 +54,7 @@
     --popover: 222 47% 11%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217.2 91.2% 59.8%; /* Electric blue/cyan for primary */
+    --primary: 200 90% 48%; /* Electric Blue */
     --primary-foreground: 222.2 47.4% 11.2%; /* Dark text on primary */
 
     --secondary: 220 13% 20%; /* Slightly lighter dark for secondary */
@@ -63,7 +63,7 @@
     --muted: 220 13% 20%;
     --muted-foreground: 215 20.2% 65.1%;
 
-    --accent: 270 90% 60%; /* Neon violet for accent */
+    --accent: 265 92% 65%; /* Neon Purple */
     --accent-foreground: 210 40% 98%;
 
     --destructive: 0 62.8% 30.6%;
@@ -71,18 +71,18 @@
 
     --border: 220 13% 25%; /* Darker border */
     --input: 220 13% 25%;
-    --ring: 217.2 91.2% 59.8%; /* Electric blue ring */
+    --ring: 200 90% 48%; /* Electric Blue ring */
 
     --radius: 0.5rem;
 
     --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217.2 91.2% 59.8%;
+    --sidebar-primary: 200 90% 48%;
     --sidebar-primary-foreground: 222.2 47.4% 11.2%;
     --sidebar-accent: 220 13% 20%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 220 13% 25%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 200 90% 48%;
   }
 }
 
@@ -134,7 +134,7 @@
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(circle at center, rgba(var(--primary), 0.3) 0%, transparent 70%);
+  background: radial-gradient(circle at center, hsl(var(--primary) / 0.3) 0%, transparent 70%);
   opacity: 0;
   transition: opacity 0.3s ease-in-out;
   pointer-events: none;
@@ -171,4 +171,29 @@
 
 .glow-button:active::before {
   opacity: 0.5;
+}
+
+/* Glassmorphism effect */
+.glassmorphism {
+  background: hsl(var(--card) / 0.6); /* Use card background with transparency */
+  backdrop-filter: blur(20px);
+  border: 1px solid hsl(var(--border) / 0.2);
+  box-shadow: 0 8px 32px hsl(var(--background) / 0.3);
+}
+
+/* Pulse effect for CTA button */
+@keyframes pulse-glow {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px hsl(var(--primary) / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
+  }
+}
+
+.pulse-glow-button {
+  animation: pulse-glow 2s infinite;
 }

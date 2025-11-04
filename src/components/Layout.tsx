@@ -47,7 +47,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="font-bold text-xl text-primary"
+              className="font-bold text-xl text-primary font-heading"
             >
               Idea2Video AI
             </motion.span>
