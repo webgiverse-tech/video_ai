@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
-import { LogIn, LogOut, Video, LayoutDashboard, Home, DollarSign } from "lucide-react";
+import { LogIn, LogOut, Video, LayoutDashboard, Home, DollarSign, Menu } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ModeToggle } from "./ModeToggle"; // Import the new ModeToggle component
+import { ModeToggle } from "./ModeToggle";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"; // Import Sheet components
 
 const navItems = [
   { name: "Accueil", path: "/", icon: Home },
@@ -27,6 +28,7 @@ const navItems = [
 const Layout = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user, logout, login } = useAuth();
   const location = useLocation();
+  const [isSheetOpen, setIsSheetOpen] = useState(false); // State to manage sheet open/close
 
   const handleLogin = () => {
     // Simulate a login for a demo user
@@ -47,19 +49,15 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="font-bold text-xl text-primary font-heading"
+              className="font-bold text-xl text-primary font-heading flex items-center"
             >
+              <Video className="h-6 w-6 mr-2 text-accent" /> {/* Logo Icon */}
               Video AI
             </motion.span>
-            <motion.span
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-              className="text-sm text-muted-foreground hidden sm:block"
-            >
-              De ton idée… à une vidéo générée par IA 🚀
-            </motion.span>
+            {/* Slogan removed */}
           </Link>
+
+          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-4">
             {navItems.map((item) => (
               (!item.authRequired || isAuthenticated) && (
@@ -81,8 +79,9 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               )
             ))}
           </nav>
+
           <div className="flex items-center space-x-2">
-            <ModeToggle /> {/* Add the ModeToggle component here */}
+            <ModeToggle />
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -116,6 +115,53 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
                 </Button>
               </motion.div>
             )}
+
+            {/* Mobile Menu Trigger */}
+            <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+              <SheetTrigger asChild className="md:hidden">
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[250px] sm:w-[300px] glassmorphism p-6">
+                <Link to="/" className="flex items-center space-x-2 mb-6" onClick={() => setIsSheetOpen(false)}>
+                  <Video className="h-7 w-7 text-accent" />
+                  <span className="font-bold text-2xl text-primary font-heading">Video AI</span>
+                </Link>
+                <nav className="flex flex-col gap-4">
+                  {navItems.map((item) => (
+                    (!item.authRequired || isAuthenticated) && (
+                      <SheetClose asChild key={item.path}>
+                        <Link
+                          to={item.path}
+                          className={`flex items-center text-lg font-medium transition-colors hover:text-primary ${
+                            location.pathname === item.path ? "text-primary" : "text-foreground"
+                          }`}
+                          onClick={() => setIsSheetOpen(false)}
+                        >
+                          <item.icon className="mr-3 h-5 w-5" />
+                          {item.name}
+                        </Link>
+                      </SheetClose>
+                    )
+                  ))}
+                </nav>
+                <div className="mt-8 pt-4 border-t border-border/50">
+                  {isAuthenticated ? (
+                    <Button onClick={logout} className="w-full glow-button" variant="outline">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Déconnexion
+                    </Button>
+                  ) : (
+                    <Button onClick={handleLogin} className="w-full glow-button">
+                      <LogIn className="mr-2 h-4 w-4" />
+                      Connexion
+                    </Button>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </motion.header>
