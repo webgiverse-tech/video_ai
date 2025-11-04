@@ -48,7 +48,15 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               transition={{ delay: 0.2 }}
               className="font-bold text-xl text-primary"
             >
-              AI Video Gen
+              Idea2Video AI
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-sm text-muted-foreground hidden sm:block"
+            >
+              De ton idée… à une vidéo générée par IA 🚀
             </motion.span>
           </Link>
           <nav className="hidden md:flex items-center space-x-4">
@@ -117,7 +125,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         className="border-t border-border/40 bg-background/80 backdrop-blur-sm py-6 text-center text-sm text-muted-foreground"
       >
         <div className="container">
-          <p>&copy; {new Date().getFullYear()} AI Video Gen. Tous droits réservés.</p>
+          <p>&copy; {new Date().getFullYear()} Idea2Video AI. Tous droits réservés.</p>
           <p className="mt-2">
             <a
               href="https://www.dyad.sh/"

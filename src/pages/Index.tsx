@@ -75,7 +75,7 @@ const Index = () => {
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-6xl font-extrabold text-white mb-6 drop-shadow-lg"
           >
-            Transformez vos idées en vidéos IA en quelques secondes
+            Idea2Video AI
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 50 }}
@@ -83,7 +83,7 @@ const Index = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl md:text-2xl text-gray-200 mb-10 max-w-3xl mx-auto"
           >
-            Donnez vie à votre imagination avec la puissance de l'intelligence artificielle.
+            De ton idée… à une vidéo générée par IA 🚀
           </motion.p>
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
