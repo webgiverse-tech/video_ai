@@ -1,0 +1,137 @@
+"use client";
+
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/AuthContext";
+import { LogIn, LogOut, Video, LayoutDashboard, Home, DollarSign } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+const navItems = [
+  { name: "Accueil", path: "/", icon: Home },
+  { name: "Générer", path: "/generate", icon: Video, authRequired: true },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard, authRequired: true },
+  { name: "Tarifs", path: "/pricing", icon: DollarSign },
+];
+
+const Layout = ({ children }: { children: React.ReactNode }) => {
+  const { isAuthenticated, user, logout, login } = useAuth();
+  const location = useLocation();
+
+  const handleLogin = () => {
+    // Simulate a login for a demo user
+    login("DemoUser");
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <motion.header
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", stiffness: 120, damping: 20 }}
+        className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-sm"
+      >
+        <div className="container flex h-16 items-center justify-between py-4">
+          <Link to="/" className="flex items-center space-x-2">
+            <motion.span
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="font-bold text-xl text-primary"
+            >
+              AI Video Gen
+            </motion.span>
+          </Link>
+          <nav className="hidden md:flex items-center space-x-4">
+            {navItems.map((item) => (
+              (!item.authRequired || isAuthenticated) && (
+                <motion.div
+                  key={item.path}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Link
+                    to={item.path}
+                    className={`flex items-center text-sm font-medium transition-colors hover:text-primary ${
+                      location.pathname === item.path ? "text-primary" : "text-muted-foreground"
+                    }`}
+                  >
+                    <item.icon className="mr-1 h-4 w-4" />
+                    {item.name}
+                  </Link>
+                </motion.div>
+              )
+            ))}
+          </nav>
+          <div className="flex items-center space-x-2">
+            {isAuthenticated ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarFallback>{user?.username.charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user?.username}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {/* Add user email if available */}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Déconnexion</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button onClick={handleLogin} variant="secondary">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Connexion
+                </Button>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </motion.header>
+      <main className="flex-grow">{children}</main>
+      <motion.footer
+        initial={{ y: 100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", stiffness: 120, damping: 20, delay: 0.5 }}
+        className="border-t border-border/40 bg-background/80 backdrop-blur-sm py-6 text-center text-sm text-muted-foreground"
+      >
+        <div className="container">
+          <p>&copy; {new Date().getFullYear()} AI Video Gen. Tous droits réservés.</p>
+          <p className="mt-2">
+            <a
+              href="https://www.dyad.sh/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-primary transition-colors"
+            >
+              Made with Dyad
+            </a>
+          </p>
+        </div>
+      </motion.footer>
+    </div>
+  );
+};
+
+export default Layout;
