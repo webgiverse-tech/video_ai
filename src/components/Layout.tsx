@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { ModeToggle } from "./ModeToggle"; // Import the new ModeToggle component
 
 const navItems = [
   { name: "Accueil", path: "/", icon: Home },
@@ -33,7 +34,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground font-sans">
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
@@ -81,6 +82,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             ))}
           </nav>
           <div className="flex items-center space-x-2">
+            <ModeToggle /> {/* Add the ModeToggle component here */}
             {isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -108,7 +110,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
               </DropdownMenu>
             ) : (
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button onClick={handleLogin} variant="secondary">
+                <Button onClick={handleLogin} variant="secondary" className="glow-button">
                   <LogIn className="mr-2 h-4 w-4" />
                   Connexion
                 </Button>

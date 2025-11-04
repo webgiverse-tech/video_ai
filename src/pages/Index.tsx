@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { PlayCircle, Download, Share2, CheckCircle2 } from "lucide-react";
+import { PlayCircle, Download, Share2, CheckCircle2, Lightbulb, Settings, Rocket } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 
 const videoExamples = [
@@ -62,9 +62,27 @@ const pricingPlans = [
   },
 ];
 
+const howItWorksSteps = [
+  {
+    icon: Lightbulb,
+    title: "Décrivez votre idée",
+    description: "Saisissez simplement votre concept de vidéo dans notre interface intuitive.",
+  },
+  {
+    icon: Settings,
+    title: "Génération IA",
+    description: "Notre IA transforme votre texte en script, voix off et visuels vidéo.",
+  },
+  {
+    icon: Rocket,
+    title: "Obtenez votre vidéo",
+    description: "Visualisez, téléchargez et partagez votre création unique en quelques minutes.",
+  },
+];
+
 const Index = () => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col font-sans">
       {/* Hero Section */}
       <section className="relative h-[70vh] flex items-center justify-center text-center overflow-hidden animated-gradient">
         <div className="absolute inset-0 bg-black opacity-30"></div> {/* Overlay for text readability */}
@@ -90,7 +108,7 @@ const Index = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.4, type: "spring", stiffness: 100 }}
           >
-            <Button asChild size="lg" className="px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300">
+            <Button asChild size="lg" className="px-8 py-6 text-lg shadow-lg hover:shadow-xl transition-all duration-300 glow-button">
               <Link to="/generate">
                 <PlayCircle className="mr-2 h-6 w-6" />
                 Générer ma première vidéo
@@ -100,8 +118,37 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Video Examples Section */}
+      {/* How It Works Section */}
       <section className="py-16 bg-background">
+        <div className="container px-4">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-4xl font-bold text-center mb-12 text-primary"
+          >
+            Comment ça marche ?
+          </motion.h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {howItWorksSteps.map((step, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.1 * index }}
+                className="text-center p-6 bg-card/60 backdrop-blur-md border border-border/30 rounded-xl shadow-lg glow-effect"
+              >
+                <step.icon className="h-12 w-12 text-primary mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-foreground mb-2">{step.title}</h3>
+                <p className="text-muted-foreground">{step.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Video Examples Section */}
+      <section className="py-16 bg-secondary/20">
         <div className="container px-4">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -119,7 +166,7 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.1 * index }}
               >
-                <Card className="bg-card/60 backdrop-blur-md border-border/30 overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
+                <Card className="bg-card/60 backdrop-blur-md border-border/30 overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300 glow-effect">
                   <AspectRatio ratio={16 / 9}>
                     <img
                       src={video.thumbnail}
@@ -134,15 +181,16 @@ const Index = () => {
                     <p className="text-muted-foreground text-sm">{video.description}</p>
                   </CardContent>
                   <CardFooter className="flex justify-between">
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">
                       <PlayCircle className="mr-2 h-4 w-4" /> Voir
                     </Button>
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">
                       <Download className="mr-2 h-4 w-4" /> Télécharger
                     </Button>
-                    <Button variant="ghost" size="sm">
+                    {/* Share button simplified for now */}
+                    {/* <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">
                       <Share2 className="mr-2 h-4 w-4" /> Partager
-                    </Button>
+                    </Button> */}
                   </CardFooter>
                 </Card>
               </motion.div>
@@ -152,7 +200,7 @@ const Index = () => {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-16 bg-secondary/20">
+      <section className="py-16 bg-background">
         <div className="container px-4">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -174,7 +222,7 @@ const Index = () => {
                 <Card
                   className={`flex flex-col h-full bg-card/60 backdrop-blur-md border-border/30 ${
                     plan.highlight ? "border-primary shadow-lg shadow-primary/20" : ""
-                  }`}
+                  } glow-effect`}
                 >
                   <CardHeader className="text-center pb-6">
                     <CardTitle className="text-3xl font-bold text-primary mb-2">{plan.name}</CardTitle>
@@ -194,7 +242,7 @@ const Index = () => {
                     </ul>
                   </CardContent>
                   <CardFooter className="pt-6">
-                    <Button asChild className="w-full text-lg py-6" variant={plan.highlight ? "default" : "secondary"}>
+                    <Button asChild className="w-full text-lg py-6 glow-button" variant={plan.highlight ? "default" : "secondary"}>
                       <Link to="/pricing">{plan.buttonText}</Link>
                     </Button>
                   </CardFooter>
@@ -202,6 +250,40 @@ const Index = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* About / AI Used Section */}
+      <section className="py-16 bg-secondary/20">
+        <div className="container px-4 text-center">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-4xl font-bold text-center mb-8 text-primary"
+          >
+            La Magie Derrière Idea2Video AI
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-lg text-muted-foreground max-w-3xl mx-auto mb-12"
+          >
+            Idea2Video AI combine la puissance de l'intelligence artificielle pour transformer vos idées écrites en vidéos captivantes. Notre plateforme gère la génération de script, la voix off et la création visuelle automatisée, le tout orchestré via un workflow n8n pour une intégration fluide et efficace.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="flex flex-wrap justify-center items-center gap-8"
+          >
+            {/* Placeholder for AI logos */}
+            <img src="https://via.placeholder.com/100x50/000000/FFFFFF?text=ChatGPT" alt="ChatGPT Logo" className="h-12 opacity-70 hover:opacity-100 transition-opacity duration-300" />
+            <img src="https://via.placeholder.com/100x50/000000/FFFFFF?text=RunwayML" alt="RunwayML Logo" className="h-12 opacity-70 hover:opacity-100 transition-opacity duration-300" />
+            <img src="https://via.placeholder.com/100x50/000000/FFFFFF?text=Pika" alt="Pika Labs Logo" className="h-12 opacity-70 hover:opacity-100 transition-opacity duration-300" />
+            <img src="https://via.placeholder.com/100x50/000000/FFFFFF?text=Synthesia" alt="Synthesia Logo" className="h-12 opacity-70 hover:opacity-100 transition-opacity duration-300" />
+          </motion.div>
         </div>
       </section>
     </div>
